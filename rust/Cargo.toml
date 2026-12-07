@@ -1,0 +1,17 @@
+[package]
+name = "habitops_diff_core"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+description = "Pure Safe Rust core for declarative habitops diff, Higuchi fractal stability, and Imago value alignment."
+
+[lib]
+name = "habitops_diff_core"
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[[bin]]
+name = "habitops-diff-worker"
+path = "src/main.rs"
+
+[dependencies]
