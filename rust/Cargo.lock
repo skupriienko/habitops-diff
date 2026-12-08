@@ -4,4 +4,4 @@ version = 4
 
 [[package]]
 name = "habitops_diff_core"
-version = "1.0.0"
+version = "1.0.1"

@@ -12,8 +12,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "habitops-diff"
-version = "1.0.0"
-description = "Zero-dependency declarative routine diff (plan/apply/diff), Higuchi fractal stability & thermodynamic entropy scorer, and Imago value-vs-time alignment auditor with Pure Safe Rust core, CLI, and MCP server."
+version = "1.0.1"
+description = "Measure whether your habits match your values: declarative routine diff (plan/apply/diff), Higuchi fractal stability scorer, and Imago value-vs-time auditor with Safe Rust core."
 readme = "README.md"
 authors = [
     { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
