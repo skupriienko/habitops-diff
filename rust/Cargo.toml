@@ -1,6 +1,6 @@
 [package]
 name = "habitops_diff_core"
-version = "1.0.1"
+version = "1.0.2"
 edition = "2021"
 license = "MIT"
 description = "Pure Safe Rust core for declarative habitops diff, Higuchi fractal stability, and Imago value alignment."
