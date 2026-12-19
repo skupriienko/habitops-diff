@@ -1,4 +1,5 @@
 """Declarative habitops plan/apply/audit engine combining diff, Higuchi fractal, and Imago alignment."""
+
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
@@ -33,9 +34,7 @@ def apply_habit_patches(
     """Generate a shame-free minimal patch plan from habit diff."""
     diff = compute_habit_diff_raw(target_spec, actual_log, backend=backend)
     actions = [
-        p
-        for p in diff["patches"]
-        if isinstance(p, dict) and p.get("status") == "needs_patch"
+        p for p in diff["patches"] if isinstance(p, dict) and p.get("status") == "needs_patch"
     ]
     return {
         "shame_free": True,

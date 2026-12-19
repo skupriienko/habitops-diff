@@ -1,4 +1,5 @@
 """habitops-diff: Declarative routine diff, Higuchi fractal stability, and Imago value alignment."""
+
 from __future__ import annotations
 
 from .habitops_engine import apply_habit_patches, audit_life_bundle, plan_routine

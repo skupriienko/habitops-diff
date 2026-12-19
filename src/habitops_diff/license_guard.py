@@ -1,4 +1,5 @@
 """Open-source MIT license verification for habitops-diff."""
+
 from __future__ import annotations
 
 from pathlib import Path

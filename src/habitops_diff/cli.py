@@ -1,4 +1,5 @@
 """Command-line interface for habitops-diff (9 subcommands)."""
+
 from __future__ import annotations
 
 import argparse
@@ -38,7 +39,9 @@ def main(argv: list[str] | None = None) -> int:
     p_apply.add_argument("target_json", type=Path)
     p_apply.add_argument("actual_json", type=Path)
 
-    p_hig = sub.add_parser("higuchi-score", help="Score Higuchi fractal dimension and Shannon entropy")
+    p_hig = sub.add_parser(
+        "higuchi-score", help="Score Higuchi fractal dimension and Shannon entropy"
+    )
     p_hig.add_argument("series_json", type=Path)
     p_hig.add_argument("--k-max", type=int, default=4)
 
@@ -47,7 +50,9 @@ def main(argv: list[str] | None = None) -> int:
     p_im.add_argument("time_json", type=Path)
     p_im.add_argument("--stake-usd", type=float, default=50.0)
 
-    p_life = sub.add_parser("audit-life", help="Run composite habitops diff, Higuchi, and Imago audit")
+    p_life = sub.add_parser(
+        "audit-life", help="Run composite habitops diff, Higuchi, and Imago audit"
+    )
     p_life.add_argument("bundle_json", type=Path)
 
     sub.add_parser("verify-license", help="Verify MIT OSS license status")

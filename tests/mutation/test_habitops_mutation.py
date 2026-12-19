@@ -1,4 +1,5 @@
 """Deterministic mutation tests for habitops-diff."""
+
 from __future__ import annotations
 
 from habitops_diff import audit_imago_alignment_raw, compute_habit_diff_raw
@@ -18,4 +19,6 @@ def test_mutation_imago_drift_triggers_stake() -> None:
     aligned_time = [{"domain": "craft", "hours": 8.0}, {"domain": "admin", "hours": 2.0}]
     drifted_time = [{"domain": "craft", "hours": 1.0}, {"domain": "admin", "hours": 9.0}]
     assert audit_imago_alignment_raw(declared, aligned_time)["recommended_action"] == "aligned"
-    assert audit_imago_alignment_raw(declared, drifted_time)["recommended_action"] == "stake_triggered"
+    assert (
+        audit_imago_alignment_raw(declared, drifted_time)["recommended_action"] == "stake_triggered"
+    )

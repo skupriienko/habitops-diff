@@ -1,4 +1,5 @@
 """Runnable quickstart example for habitops-diff."""
+
 from __future__ import annotations
 
 import json
@@ -22,11 +23,16 @@ def main() -> None:
         [{"domain": "craft", "hours": 90.0}, {"domain": "health", "hours": 30.0}],
     )
 
-    print(json.dumps({
-        "plan": plan,
-        "higuchi": higuchi,
-        "imago": imago,
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "plan": plan,
+                "higuchi": higuchi,
+                "imago": imago,
+            },
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

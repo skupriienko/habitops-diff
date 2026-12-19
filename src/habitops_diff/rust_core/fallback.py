@@ -1,4 +1,5 @@
 """Pure-Python fallback with exact algorithmic parity to Pure Safe Rust habitops_diff_core."""
+
 from __future__ import annotations
 
 import math

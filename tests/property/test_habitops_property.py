@@ -1,4 +1,5 @@
 """Hypothesis property tests for habitops-diff."""
+
 from __future__ import annotations
 
 from hypothesis import given
@@ -11,7 +12,13 @@ from habitops_diff import (
 )
 
 
-@given(st.lists(st.floats(min_value=-100.0, max_value=100.0, allow_nan=False, allow_infinity=False), min_size=4, max_size=24))
+@given(
+    st.lists(
+        st.floats(min_value=-100.0, max_value=100.0, allow_nan=False, allow_infinity=False),
+        min_size=4,
+        max_size=24,
+    )
+)
 def test_higuchi_bounds_valid(values: list[float]) -> None:
     res = score_higuchi_fractal_raw({"domain_a": values}, k_max=4, backend="python")
     dom = res["domains"][0]

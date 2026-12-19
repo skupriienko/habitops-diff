@@ -1,4 +1,5 @@
 """Unit tests for habitops-diff."""
+
 from __future__ import annotations
 
 from habitops_diff import (
@@ -43,9 +44,9 @@ def test_rust_parity_across_all_engines() -> None:
 
     declared = [{"domain": "craft", "target_share": 0.6}, {"domain": "health", "target_share": 0.4}]
     time_log = [{"domain": "craft", "hours": 12.0}, {"domain": "health", "hours": 8.0}]
-    assert audit_imago_alignment_raw(declared, time_log, backend="rust") == audit_imago_alignment_raw(
-        declared, time_log, backend="python"
-    )
+    assert audit_imago_alignment_raw(
+        declared, time_log, backend="rust"
+    ) == audit_imago_alignment_raw(declared, time_log, backend="python")
 
 
 def test_plan_apply_life_and_license() -> None:
