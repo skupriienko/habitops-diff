@@ -1,90 +1,133 @@
-# Competitive Research: `habitops-diff`
+# Competitive Research — `habitops-diff` (`v1.0.1`)
 
 ## Executive Summary
 
-Teams adopting automated verification and structured diagnostics face a recurring trade-off between heavyweight SaaS/cloud platforms, brittle ad-hoc scripts, and non-deterministic LLM prompts. `habitops-diff` fills the **local-first, zero-egress, deterministic CLI + Python API + Stdio MCP** niche so engineers can run repeatable checks inside CI/CD pipelines and AI agent workflows with zero vendor lock-in.
+Most habit trackers count binary streaks while ignoring **structural oscillation** and **value-versus-time drift**. `habitops-diff` reframes routines as **declarative infrastructure** (`plan` / `diff` / `apply`), quantifies routine stability using **Higuchi fractal dimension + normalized Shannon entropy**, and audits actual logged hours against declared `target_share` values (**Imago audit**) using zero external runtime dependencies and a Pure Safe Rust (`#![forbid(unsafe_code)]`) worker. Adjacent open-source tools target different workflows: **`Taskwarrior`** manages CLI todo lists with recurring tasks; **`Timewarrior`** records stopwatch time spans; and **`Habitica`** runs a cloud-hosted gamified RPG.
 
-## Key Research Findings (Cited)
+## Key Research Findings
 
-1. **Zero-toolchain CLI distribution accelerates adoption.** Projects like `astral-sh/uv` and `astral-sh/ruff` prove that fast, self-contained local CLIs with drop-in ergonomics dramatically outperform multi-service developer tools ([astral-sh/uv](https://github.com/astral-sh/uv), [astral-sh/ruff](https://github.com/astral-sh/ruff)).
-2. **Rust core + Python interface sets the performance benchmark.** `PyO3/pyo3` and `pydantic/pydantic-core` demonstrate that pairing safe native acceleration with typed Python APIs preserves developer ergonomics while eliminating runtime bloat ([PyO3/pyo3](https://github.com/PyO3/pyo3), [pydantic/pydantic-core](https://github.com/pydantic/pydantic-core)).
-3. **Model Context Protocol (MCP) is the standard agent tool layer.** Official Python SDK patterns (`modelcontextprotocol/python-sdk` and FastMCP) establish Stdio JSON-RPC 2.0 as the lowest-friction integration surface for local AI coding agents ([modelcontextprotocol/python-sdk](https://github.com/modelcontextprotocol/python-sdk), [FastMCP](https://gofastmcp.com/)).
-4. **Deterministic gates outperform raw LLM scoring in CI.** Unlike stochastic prompt-based checks, stateful and deterministic graph/rule engines (`langchain-ai/langgraph` orchestration philosophy) provide repeatable audit trails and predictable exit codes ([langchain-ai/langgraph](https://github.com/langchain-ai/langgraph)).
-5. **Reader-first documentation lowers onboarding time.** Top-starred repositories follow `standard-readme` structure with concise value propositions, badges, and copy-pasteable quickstarts ([standard-readme](https://github.com/standard-readme/standard-readme), [badges/shields](https://github.com/badges/shields)).
+1. **`Taskwarrior` Excels at CLI GTD Tasks, Not Fractal Stability:** Written in C++ with a Rust-backed `Taskchampion` sync engine in v3 (`https://github.com/GothenburgBitFactory/taskwarrior`), `Taskwarrior` handles recurring tasks (`recur:daily`), powerful filtering, and tagging. Using a task engine for habits treats completion as closing tickets rather than measuring oscillation (`FD`) or value-share drift.
+2. **`Timewarrior` Captures Raw Durations Needed for Imago Audits:** `Timewarrior` (`https://github.com/GothenburgBitFactory/timewarrior`) tracks human-readable time blocks (`timew start coding`, `timew stop`) in local plain-text files. It tracks *hours spent* rather than boolean daily completion or declarative `HabitPatch` diffs.
+3. **`Habitica` Optimizes Gamification Over Local-First Ownership:** Habitica (`https://github.com/HabitRPG/habitica`) turns habits into an 8-bit RPG with parties, quests, and HP penalties. It is strictly cloud-centric (despite open-source web code), making it incompatible with offline, git-backed, zero-egress CLI/MCP workflows.
+4. **Higuchi Fractal Dimension (1988) Detects Chaotic Routine Oscillation:** Unlike fragile binary streaks (which reset abruptly to `0` on a single missed day), Higuchi's fractal dimension distinguishes steady rhythms (`FD <= 1.35`), moderate drift (`<= 1.65`), and chaotic week-to-week oscillation (`> 1.65`) directly from short discrete series (`>= 4` samples).
+5. **Declarative `plan`/`diff`/`apply` Eliminates Manual Spreadsheet Audits:** Borrowed from Infrastructure-as-Code, separating desired routine state from current logs produces minimal, reviewable `HabitPatch` plans rather than ad-hoc willpower resets.
+6. **Zero-Dependency Stdio MCP Integrates Routine Audits into Agent Loops:** Exposing 7 tools via `habitops-diff-mcp` (`2026-07-28`) enables personal-assistant agents to compute `higuchi-score` and `imago-audit` deterministically with zero cloud APIs or external databases.
 
 ## Competitor Profiles
 
-### 1. Generic Cloud LLM APIs & Prompt Wrappers
-- **Strengths:** Broad natural-language flexibility and zero domain modeling upfront.
-- **Limitations:** Non-deterministic outputs, ongoing per-token cost, rate limits, and outbound data egress that violates strict air-gapped or privacy policies.
+### 1. `Taskwarrior` (`GothenburgBitFactory/taskwarrior`)
+- **URL:** `https://github.com/GothenburgBitFactory/taskwarrior`
+- **Strengths:** Mature CLI task manager with powerful filtering, tagging, hooks, recurring rules, and v3 encrypted `Taskchampion` sync.
+- **Limitations vs `habitops-diff`:** Task-centric rather than routine-diff centric; lacks Higuchi fractal stability, Imago value-vs-time audits, and stdio MCP integration.
 
-### 2. Enterprise SaaS Analytics & Workflow Suites
-- **Strengths:** Managed dashboards, SSO/RBAC, team-wide historical reporting, and native Slack/Jira connectors.
-- **Limitations:** Subscription cost, cloud telemetry requirements, slow customization, and limited suitability as lightweight pre-commit or MCP gates.
+### 2. `Timewarrior` (`GothenburgBitFactory/timewarrior`)
+- **URL:** `https://github.com/GothenburgBitFactory/timewarrior`
+- **Strengths:** Lightweight local plain-text interval tracking (`start`/`stop`), strong reporting extensions, great upstream data source for `hours`.
+- **Limitations vs `habitops-diff`:** Records durations only; no declarative `plan`/`diff`/`apply`, Higuchi fractal dimension, or value-share drift math.
 
-### 3. Heavyweight Python ML / Data-Science Stacks
-- **Strengths:** Rich ecosystem for neural embeddings, statistical modeling, and distributed compute (`ray-project/ray`).
-- **Limitations:** Large dependency trees, slow cold-start in CI runners, and operational complexity disproportionate to focused deterministic checks.
+### 3. `Habitica` (`HabitRPG/habitica`)
+- **URL:** `https://github.com/HabitRPG/habitica`
+- **Strengths:** Unmatched extrinsic gamification (RPG avatars, quests, social accountability, mobile apps).
+- **Limitations vs `habitops-diff`:** Cloud-centric web/mobile platform; incompatible with headless offline JSON/CLI/MCP workflows and offers no fractal stability or declarative patching.
 
-### 4. Ad-Hoc Internal Scripts & Spreadsheets
-- **Strengths:** Fast to prototype for a single team or one-off analysis.
-- **Limitations:** Undocumented edge cases, no shared typed contract, fragile error handling, and no standard MCP/CLI interface for agentic reuse.
+### 4. `ActivityWatch` (`ActivityWatch/activitywatch`)
+- **URL:** `https://github.com/ActivityWatch/activitywatch`
+- **Strengths:** Open-source, privacy-first automatic time tracker capturing window/editor activity locally.
+- **Limitations vs `habitops-diff`:** Telemetry collector rather than declarative routine patcher, fractal stability scorer, or Imago value auditor.
 
-### 5. Plugin Microkernels (`pytest-dev/pluggy` Pattern)
-- **Strengths:** Clean separation between core hooks and domain extensions ([pytest-dev/pluggy](https://github.com/pytest-dev/pluggy)).
-- **Limitations:** Provides extension plumbing rather than ready-to-run domain engines.
+## Multi-Dimensional Comparison Matrix
 
-## Competitive Comparison Matrix
+| Dimension | `habitops-diff` | `Taskwarrior` | `Timewarrior` | `Habitica` | `ActivityWatch` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Zero External Runtime Deps** | Yes (`stdlib` + Rust) | C++ / Rust v3 | C++ | Node / Cloud | Python/Qt |
+| **Declarative `plan`/`diff`/`apply`** | Yes (`HabitPatch`) | No | No | No | No |
+| **Higuchi Fractal Stability (`FD`)** | Yes | No | No | Streak only | No |
+| **Imago Value-vs-Time Audit** | Yes | No | Duration sums | No | Category totals |
+| **Pure Safe Rust Worker (`0 unsafe`)** | Yes | v3 sync engine | No | No | Rust server |
+| **Built-In Stdio MCP Server** | Yes (7 tools) | No | No | No | No |
+| **Interactive Stopwatch / Auto-Track** | No | No | Yes | No | Yes |
+| **Gamified Mobile App & Reminders** | No | No | No | Yes | Desktop UI |
+| **Offline / Local-First JSON** | Yes | Yes | Yes | No (Cloud) | Yes |
 
-| Dimension | `habitops-diff` | Cloud LLM Prompts | Enterprise SaaS | Ad-Hoc Scripts | Heavy ML Stack | Plugin Microkernel |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Determinism** | Exact (100%) | Low (stochastic) | High | Medium | Medium | N/A (framework) |
-| **Zero-Egress / Local-First** | Yes | No (API egress) | No (cloud) | Yes | Usually | Yes |
-| **Runtime Dependencies** | Minimal / Zero | SDK + Network | Hosted | Varies | Heavy | Minimal |
-| **CI/CD Exit-Code Gate** | Native | Fragile | Webhook/API | Manual | Slow | Via plugins |
-| **Stdio MCP Tooling** | Native | External wrapper | Rare | None | Custom | Custom |
-| **Cold-Start Speed** | Instant (`<10 ms`) | Network-bound | N/A | Fast | Slow | Fast |
-| **Maintenance Burden** | Low | Prompt drift | Vendor lock-in | High | High | Low |
-| **Air-Gapped Ready** | Yes | No | No | Yes | Partial | Yes |
+## When Competitors Are Strictly Superior
 
-## When to Choose Competitors Instead
+- **Choose `Taskwarrior`** when managing a full command-line GTD task backlog with priorities, dependencies, tags, and encrypted v3 sync.
+- **Choose `Timewarrior` or `ActivityWatch`** when you need to **capture raw hours** automatically or via stopwatch timers (then feed the resulting category hours into `habitops-diff imago-audit`).
+- **Choose `Habitica`** when you want **mobile push notifications, visual RPG gamification, and social party accountability** rather than a headless CLI/MCP analyzer.
 
-- Choose **Cloud LLM APIs** when you need open-ended prose generation, creative synthesis, or fuzzy classification over unconstrained natural language where determinism is not required.
-- Choose **Enterprise SaaS suites** when your primary need is cross-org dashboards, SSO/RBAC governance, or managed integrations with external ticketing/HR systems.
-- Choose **Heavy ML / distributed compute stacks** (e.g., [ray-project/ray](https://github.com/ray-project/ray)) when operating on multi-gigabyte corpora or training custom neural models.
-- Choose **Ad-hoc scripts** only for disposable one-off explorations that will never enter CI/CD or be called by an automated agent.
+## Recommended Local-First Stack
 
-## Verified Primary Sources
+1. **`Timewarrior` / `ActivityWatch`** — Capture real local hours spent per domain without cloud tracking.
+2. **`habitops-diff higuchi-score`** — Score binary routine series (`>= 4` samples) for stability vs. chaotic oscillation.
+3. **`habitops-diff imago-audit`** — Compare actual logged hours against declared `target_share` values.
+4. **`habitops-diff plan` / `diff` / `apply`** — Compute and apply minimal corrective `HabitPatch` adjustments.
 
-1. `astral-sh/uv` — https://github.com/astral-sh/uv
-2. `astral-sh/ruff` — https://github.com/astral-sh/ruff
-3. `PyO3/pyo3` — https://github.com/PyO3/pyo3
-4. `pydantic/pydantic-core` — https://github.com/pydantic/pydantic-core
-5. `modelcontextprotocol/python-sdk` — https://github.com/modelcontextprotocol/python-sdk
-6. `FastMCP` — https://gofastmcp.com/
-7. `langchain-ai/langgraph` — https://github.com/langchain-ai/langgraph
-8. `ray-project/ray` — https://github.com/ray-project/ray
-9. `pytest-dev/pluggy` — https://github.com/pytest-dev/pluggy
-10. `standard-readme/standard-readme` — https://github.com/standard-readme/standard-readme
-11. `badges/shields` — https://github.com/badges/shields
+## Frequently Asked Questions
 
-## Evaluation & Adoption Rubric
+- **Does `habitops-diff` provide a mobile UI or push notifications?** No. It is a headless library, CLI, and MCP server operating on JSON inputs.
+- **Why does `higuchi-score` require at least 4 samples?** Fewer than 4 points cannot yield a meaningful fractal dimension; shorter series return `insufficient_data` cleanly.
+- **Can I combine `habitops-diff` with `Timewarrior`?** Yes. Export domain hour totals from `Timewarrior` into JSON and feed them directly into `audit_imago_alignment_raw()`.
 
-| Criterion | Question to Ask Before Adopting `habitops-diff` | Expected Outcome |
+## Primary Sources
+
+- `GothenburgBitFactory/taskwarrior`: https://github.com/GothenburgBitFactory/taskwarrior
+- `GothenburgBitFactory/timewarrior`: https://github.com/GothenburgBitFactory/timewarrior
+- `HabitRPG/habitica`: https://github.com/HabitRPG/habitica
+- `ActivityWatch/activitywatch`: https://github.com/ActivityWatch/activitywatch
+
+## Research Methodology
+
+- Open-source habit, task, and time-tracking tool comparisons were verified via targeted web searches.
+- All `habitops-diff` modules (`habitops_engine.py`, `models.py`, `rust_core/`, `rust/`), symbols (`HabitPatch`, `plan_routine`, `compute_habit_diff_raw`, `apply_habit_patches`, `audit_life_bundle`, `score_higuchi_fractal_raw`, `audit_imago_alignment_raw`), and 7 MCP tools reflect the repository's `README.md`.
+- Zero unverified benchmark figures or synthetic speedups are claimed in this document.
+
+## Layer-by-Layer Positioning
+
+| Layer | `habitops-diff` Role | Complementary Tool |
 | :--- | :--- | :--- |
-| **Determinism** | Does this check run in CI or automated agent loops? | Same input always produces identical output |
-| **Data Privacy** | Can payloads leave the local workstation or VPC? | No — zero egress required |
-| **Latency Budget** | Is sub-second feedback required on every PR/commit? | Yes — lightweight local execution |
-| **Agent Integration** | Do coding agents need structured JSON-RPC tool access? | Yes — native Stdio MCP server |
-| **Maintainability** | Does the team want minimal runtime dependencies? | Yes — zero/minimal dependency footprint |
+| Raw Time Capture | Out of scope | `Timewarrior`, `ActivityWatch` |
+| Task Backlog / GTD | Out of scope | `Taskwarrior` |
+| Gamified Mobile Streaks | Out of scope | `Habitica` |
+| Declarative Routine Diff & Fractal Audit | Core strength | `habitops-diff-mcp` |
 
-## Migration Path from Alternatives
+## Related Documentation
 
-1. **Baseline Run:** Invoke `habitops-diff` locally alongside your existing script or checklist and compare findings.
-2. **Warn-Only CI Gate:** Add `habitops-diff` as a non-blocking step in GitHub Actions to measure signal-to-noise ratio.
-3. **Enforcing Gate:** Flip to blocking exit codes once baseline rules and thresholds match team conventions.
-4. **MCP Integration:** Register `habitops-diff-mcp` in your local agent configuration so assistants validate inputs before opening PRs.
+- [README](../README.md)
+- [Architecture](ARCHITECTURE.md)
+- [Specification](spec.md)
+- [Quickstart Example](../examples/quickstart.py)
+- [License](../LICENSE)
 
-## Methodology Note
+## Maintenance & Re-Audit Cadence
 
-Competitive comparisons reflect publicly documented capabilities and architectural patterns verified during Stage 1 portfolio research (`2024–2026`). Star counts, licenses, and repository links are subject to upstream evolution. Always re-verify upstream releases before making long-term procurement decisions.
+- Re-check `Taskwarrior`, `Timewarrior`, `Habitica`, and `ActivityWatch` releases annually.
+- Confirm `habitops-diff-worker` (`#![forbid(unsafe_code)]`) maintains exact 1:1 parity with Python fallback.
+- Verify `habitops-diff benchmark --iterations 50` and `examples/quickstart.py` before tagging any release.
+
+## Glossary of Routine & Fractal Stability Terms
+
+- **Declarative Routine Diff (`plan`/`diff`/`apply`):** Infrastructure-as-Code pattern separating target routine state from observed completion logs to produce minimal `HabitPatch` transitions.
+- **Higuchi Fractal Dimension (`FD`):** Non-linear time-series complexity measure quantifying routine regularity (`<= 1.35` stable, `<= 1.65` moderate drift, `> 1.65` chaotic).
+- **Normalized Shannon Entropy:** Information-theoretic measure of completion unpredictability across a routine window.
+- **Imago Audit (`audit_imago_alignment_raw`):** Quantitative diff comparing declared value `target_share` against actual logged `hours`.
+- **Taskchampion:** Rust-backed encrypted synchronization engine introduced in `Taskwarrior` v3.
+
+## Adoption Checklist
+
+1. Capture real domain hours locally using `Timewarrior` or `ActivityWatch`.
+2. Verify short series contain at least `4` samples before interpreting `FD` (otherwise `insufficient_data`).
+3. Run `habitops-diff imago-audit` monthly to spot drift between declared values and actual time allocation.
+4. Keep `habitops-diff-mcp` registered for headless local assistant reviews without cloud sync.
+
+## Summary Comparison by Workflow
+
+| Workflow | Recommended Tool | Key Benefit |
+| :--- | :--- | :--- |
+| Headless routine diff + fractal stability + value audit | `habitops-diff` | Zero deps, Safe Rust worker, 7 MCP tools |
+| CLI GTD task backlog & recurring reminders | `Taskwarrior` | Rich filters, tags, v3 sync |
+| Stopwatch or automatic window time tracking | `Timewarrior` / `ActivityWatch` | Accurate raw domain hours |
+| Gamified mobile habit streaks & quests | `Habitica` | Social RPG accountability |
+
+## Related Links
+
+- [Taskwarrior](https://github.com/GothenburgBitFactory/taskwarrior) · [Timewarrior](https://github.com/GothenburgBitFactory/timewarrior) · [Habitica](https://github.com/HabitRPG/habitica) · [ActivityWatch](https://github.com/ActivityWatch/activitywatch)

@@ -29,8 +29,6 @@ cargo build --release --manifest-path rust/Cargo.toml
 
 ## Quickstart
 
-Deterministic `habitops-diff` workflows and examples for **Quickstart** are documented below.
-
 ### CLI Quickstart
 
 Available subcommands: `apply`, `audit-life`, `benchmark`, `diff`, `higuchi-score`, `imago-audit`, `mcp`, `plan`, `verify-license`.
@@ -82,12 +80,13 @@ Available MCP tools: `habitops_plan`, `habitops_apply`, `habitops_diff`, `habito
 
 ## Competitive Comparison Matrix
 
-| Capability | `habitops-diff` | Habitica / Streaks | Spreadsheets | Time Trackers (Toggl) |
-| :--- | :--- | :--- | :--- | :--- |
-| Declarative `plan`/`diff`/`apply` | Built-in | None | Manual | None |
-| Higuchi fractal stability | Built-in | Streak-only | Formula hack | None |
-| Imago value-vs-time audit | Built-in | None | Manual pivot | Category totals |
-| Pure Safe Rust + MCP stdio | Yes (`#![forbid(unsafe_code)]`) | Mobile/Cloud | Local file | Cloud SaaS |
+| Capability | `habitops-diff` | `Taskwarrior` | `Timewarrior` | `Habitica` |
+| :--- | :---: | :---: | :---: | :---: |
+| Declarative `plan`/`diff`/`apply` | Built-in | Task list only | Time spans only | None |
+| Higuchi fractal stability | Built-in | None | None | Streak only |
+| Imago value-vs-time audit | Built-in | None | Duration sums | None |
+| Zero runtime deps + Safe Rust | Yes (`#![forbid(unsafe_code)]`) | C++ / Rust v3 | C++ | Node / Cloud |
+| Built-In Stdio MCP Server | Yes (7 tools) | No | No | No |
 
 See [`docs/COMPETITIVE_RESEARCH.md`](docs/COMPETITIVE_RESEARCH.md) and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for details.
 
