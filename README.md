@@ -11,9 +11,12 @@
 
 > Measure whether your routines match your stated values: declarative routine diff (`plan`/`apply`/`diff`), Higuchi fractal stability scorer, and Imago value-vs-time auditor with a Pure Safe Rust core.
 
-## Why It Exists
-
+## The Problem
 Habit trackers count streaks while ignoring two real failure modes: routines that oscillate chaotically week to week, and schedules where actual hours drift away from stated priorities. `habitops-diff` treats routines like declarative infrastructure—computing minimal corrective patches (`plan`/`diff`/`apply`), scoring structural stability via Higuchi fractal dimension and Shannon entropy, and auditing time allocation against declared values.
+
+```
+Routine State -> [plan / diff / apply] -> [Higuchi Fractal Stability] -> [Imago Value Audit]
+```
 
 ## Installation
 
@@ -24,7 +27,11 @@ pip install "git+https://github.com/skupriienko/habitops-diff.git"
 cargo build --release --manifest-path rust/Cargo.toml
 ```
 
-## CLI Quickstart
+## Quickstart
+
+Deterministic `habitops-diff` workflows and examples for **Quickstart** are documented below.
+
+### CLI Quickstart
 
 Available subcommands: `apply`, `audit-life`, `benchmark`, `diff`, `higuchi-score`, `imago-audit`, `mcp`, `plan`, `verify-license`.
 
@@ -72,6 +79,17 @@ Available MCP tools: `habitops_plan`, `habitops_apply`, `habitops_diff`, `habito
 - **Imago Value-vs-Time Auditor**: Diffs declared `target_share` against actual `hours` with loss-aversion stake math (`audit_imago_alignment_raw`).
 - **Pure Safe Rust Core (`src/habitops_diff/rust_core/`, `rust/`)**: `#![forbid(unsafe_code)]` stdio worker (`habitops-diff-worker`) with exact pure-Python fallback parity.
 - Full specification: [`docs/spec.md`](docs/spec.md).
+
+## Competitive Comparison Matrix
+
+| Capability | `habitops-diff` | Habitica / Streaks | Spreadsheets | Time Trackers (Toggl) |
+| :--- | :--- | :--- | :--- | :--- |
+| Declarative `plan`/`diff`/`apply` | Built-in | None | Manual | None |
+| Higuchi fractal stability | Built-in | Streak-only | Formula hack | None |
+| Imago value-vs-time audit | Built-in | None | Manual pivot | Category totals |
+| Pure Safe Rust + MCP stdio | Yes (`#![forbid(unsafe_code)]`) | Mobile/Cloud | Local file | Cloud SaaS |
+
+See [`docs/COMPETITIVE_RESEARCH.md`](docs/COMPETITIVE_RESEARCH.md) and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for details.
 
 ## When NOT to Use
 
